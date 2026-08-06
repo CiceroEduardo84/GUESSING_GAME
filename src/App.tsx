@@ -9,13 +9,21 @@ import { useEffect, useState } from "react";
 import { WORDS, type Challenge } from "./utils/words";
 
 export default function App() {
-  const [attempts, setAttempts] = useState(0);
+  const [score, setScore] = useState(0);
   const [letter, setLetter] = useState("");
   const [letterUsed, setLetterUsed] = useState<LetterUsedProps[]>([]);
   const [challange, setChallenge] = useState<Challenge | null>(null);
 
+  const ATTEMPTS_MARGIN = 5;
+
   function handleRestartGame() {
-    alert("Reiniciar Jogo!");
+    const isConfirmed = window.confirm(
+      "Você tem certeza que deseja continuar?",
+    );
+
+    if (isConfirmed) {
+      startGame();
+    }
   }
 
   function startGame() {
@@ -24,8 +32,14 @@ export default function App() {
 
     setChallenge(randomWord);
 
-    setAttempts(0);
+    setScore(0);
     setLetter("");
+    setLetterUsed([]);
+  }
+
+  function endGame(message: string) {
+    alert("Fim de jogo!");
+    startGame();
   }
 
   function handleConfirm() {
@@ -43,16 +57,43 @@ export default function App() {
     );
 
     if (exists) {
+      setLetter("");
       return alert("Você já ultilizou a letra!" + value);
     }
 
-    setLetterUsed((prevState) => [...prevState, { value, correct: false }]);
+    const hits = challange.word
+      .split("")
+      .filter((char) => char === value).length;
+
+    const correct = hits > 0;
+
+    const currentScore = score + hits;
+
+    setLetterUsed((prevState) => [...prevState, { value, correct }]);
+    setScore(currentScore);
     setLetter("");
   }
 
   useEffect(() => {
     startGame();
   }, []);
+
+  useEffect(() => {
+    if (!challange) {
+      return;
+    }
+
+    setTimeout(() => {
+      if (score === challange.word.length) {
+        return endGame("Parabens você descobriu a palavra!");
+      }
+
+      const attemptLimite = challange.word.length;
+      if (letterUsed.length === attemptLimite) {
+        return endGame("Que pena, você usou todas as tentativas!");
+      }
+    }, 200);
+  }, [score, letterUsed.length]);
 
   if (!challange) {
     return;
@@ -61,14 +102,27 @@ export default function App() {
   return (
     <div className={styles.container}>
       <main>
-        <Header current={attempts} max={10} onRestart={handleRestartGame} />
+        <Header
+          current={letterUsed.length}
+          max={challange.word.length + ATTEMPTS_MARGIN}
+          onRestart={handleRestartGame}
+        />
 
-        <Tip tip="Linguagem de programaçao dinâmica!" />
+        <Tip tip={challange.tip} />
 
         <div className={styles.word}>
-          {challange.word.split("").map(() => (
-            <Letter value="" />
-          ))}
+          {challange.word.split("").map((_letter, index) => {
+            const lettersUsed = letterUsed.find(
+              (used) => used.value.toUpperCase() === letter.toUpperCase(),
+            );
+            return (
+              <Letter
+                key={index}
+                value={lettersUsed?.value}
+                color={lettersUsed?.correct ? "correct" : "default"}
+              />
+            );
+          })}
         </div>
 
         <h4>Palpite</h4>
