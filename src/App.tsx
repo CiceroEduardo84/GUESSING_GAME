@@ -38,7 +38,7 @@ export default function App() {
   }
 
   function endGame(message: string) {
-    alert("Fim de jogo!");
+    alert(message);
     startGame();
   }
 
@@ -58,15 +58,15 @@ export default function App() {
 
     if (exists) {
       setLetter("");
-      return alert("Você já ultilizou a letra!" + value);
+      return alert("Você já ultilizou a letra! " + value);
     }
 
     const hits = challange.word
+      .toUpperCase()
       .split("")
       .filter((char) => char === value).length;
 
     const correct = hits > 0;
-
     const currentScore = score + hits;
 
     setLetterUsed((prevState) => [...prevState, { value, correct }]);
@@ -88,7 +88,7 @@ export default function App() {
         return endGame("Parabens você descobriu a palavra!");
       }
 
-      const attemptLimite = challange.word.length;
+      const attemptLimite = challange.word.length + ATTEMPTS_MARGIN;
       if (letterUsed.length === attemptLimite) {
         return endGame("Que pena, você usou todas as tentativas!");
       }
@@ -111,7 +111,7 @@ export default function App() {
         <Tip tip={challange.tip} />
 
         <div className={styles.word}>
-          {challange.word.split("").map((_letter, index) => {
+          {challange.word.split("").map((letter, index) => {
             const lettersUsed = letterUsed.find(
               (used) => used.value.toUpperCase() === letter.toUpperCase(),
             );
